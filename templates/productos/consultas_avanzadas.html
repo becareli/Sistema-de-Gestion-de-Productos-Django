@@ -1,0 +1,506 @@
+{% extends 'base.html' %}
+
+{% block title %}Consultas Avanzadas - ORM Django{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'productos:index' %}">Inicio</a></li>
+        <li class="breadcrumb-item active">Consultas Avanzadas</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<!-- Encabezado -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+            <div class="card-body text-center py-5">
+                <h1 class="display-4 mb-3">
+                    <i class="fas fa-database"></i>
+                    Consultas Avanzadas con ORM Django
+                </h1>
+                <p class="lead">
+                    Demostración práctica de filter(), exclude(), anotaciones, agregaciones y más
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Índice de contenidos -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-list"></i> Contenido</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <ul class="list-unstyled">
+                            <li><a href="#filter">🔍 Consultas con filter()</a></li>
+                            <li><a href="#exclude">⛔ Consultas con exclude()</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <ul class="list-unstyled">
+                            <li><a href="#anotaciones">📊 Anotaciones (annotate)</a></li>
+                            <li><a href="#agregaciones">🧮 Agregaciones (aggregate)</a></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <ul class="list-unstyled">
+                            <li><a href="#optimizadas">⚡ Consultas Optimizadas</a></li>
+                            <li><a href="#estadisticas">📈 Estadísticas Generales</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SECCIÓN 1: FILTER -->
+<div class="row mb-4" id="filter">
+    <div class="col-12">
+        <h2 class="mb-3">
+            <i class="fas fa-filter"></i> 1. Consultas con filter()
+        </h2>
+        <p class="text-muted">El método <code>filter()</code> es como el WHERE en SQL. Filtra registros que cumplan las condiciones.</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <!-- Productos Activos -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Productos Activos (primeros 10)</h5>
+                <small><code>Producto.objects.filter(activo=True)[:10]</code></small>
+            </div>
+            <div class="card-body">
+                {% if productos_activos %}
+                    <div class="list-group">
+                        {% for producto in productos_activos %}
+                        <a href="{% url 'productos:detalle_producto' producto.id %}" 
+                           class="list-group-item list-group-item-action">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ producto.nombre }}</strong><br>
+                                    <small class="text-muted">{{ producto.categoria.nombre }}</small>
+                                </div>
+                                <span class="badge bg-success">{{ producto.precio_formateado }}</span>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No hay productos activos</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Productos Sin Stock -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-danger text-white">
+                <h5 class="mb-0">Productos Sin Stock</h5>
+                <small><code>Producto.objects.filter(stock=0, activo=True)</code></small>
+            </div>
+            <div class="card-body">
+                {% if productos_sin_stock %}
+                    <div class="list-group">
+                        {% for producto in productos_sin_stock %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>{{ producto.nombre }}</strong><br>
+                                    <small class="text-muted">{{ producto.categoria.nombre }}</small>
+                                </div>
+                                <span class="badge bg-danger">Sin Stock</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-success">
+                        <i class="fas fa-check-circle"></i> 
+                        ¡Todos los productos tienen stock!
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stock Bajo -->
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0">Productos con Stock Bajo (menos de 10 unidades)</h5>
+                <small><code>Producto.objects.filter(stock__lt=10, stock__gt=0)</code></small>
+            </div>
+            <div class="card-body">
+                {% if productos_stock_bajo %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Categoría</th>
+                                    <th>Precio</th>
+                                    <th>Stock</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for producto in productos_stock_bajo %}
+                                <tr>
+                                    <td><strong>{{ producto.nombre }}</strong></td>
+                                    <td>{{ producto.categoria.nombre }}</td>
+                                    <td>{{ producto.precio_formateado }}</td>
+                                    <td>
+                                        <span class="badge bg-warning text-dark">
+                                            {{ producto.stock }} unidades
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No hay productos con stock bajo</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SECCIÓN 2: EXCLUDE -->
+<div class="row mb-4" id="exclude">
+    <div class="col-12">
+        <h2 class="mb-3">
+            <i class="fas fa-ban"></i> 2. Consultas con exclude()
+        </h2>
+        <p class="text-muted">El método <code>exclude()</code> es lo opuesto a filter(). Excluye registros que cumplan las condiciones.</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Productos con Precio Menor a $50.000</h5>
+                <small><code>Producto.objects.exclude(precio__gte=50000)</code></small>
+            </div>
+            <div class="card-body">
+                {% if productos_precio_bajo %}
+                    <div class="row g-3">
+                        {% for producto in productos_precio_bajo %}
+                        <div class="col-md-4">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title">{{ producto.nombre }}</h6>
+                                    <p class="card-text">
+                                        <small class="text-muted">{{ producto.categoria.nombre }}</small>
+                                    </p>
+                                    <p class="h5 text-success">{{ producto.precio_formateado }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">Todos los productos cuestan más de $50.000</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SECCIÓN 3: ANOTACIONES -->
+<div class="row mb-4" id="anotaciones">
+    <div class="col-12">
+        <h2 class="mb-3">
+            <i class="fas fa-chart-bar"></i> 3. Anotaciones (annotate)
+        </h2>
+        <p class="text-muted">Las anotaciones agregan campos calculados a cada objeto. Como agregar una columna virtual al resultado.</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <!-- Categorías con conteo -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Categorías con Conteo de Productos</h5>
+                <small><code>Categoria.objects.annotate(total=Count('productos'))</code></small>
+            </div>
+            <div class="card-body">
+                {% if categorias_stats %}
+                    <div class="list-group">
+                        {% for categoria in categorias_stats %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ categoria.nombre }}</strong>
+                                {% if categoria.descripcion %}
+                                    <br><small class="text-muted">{{ categoria.descripcion|truncatewords:10 }}</small>
+                                {% endif %}
+                            </div>
+                            <span class="badge bg-primary rounded-pill">
+                                {{ categoria.total_productos }} producto{{ categoria.total_productos|pluralize }}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No hay categorías</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Productos con múltiples etiquetas -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header" style="background-color: #6f42c1; color: white;">
+                <h5 class="mb-0">Productos con 2+ Etiquetas</h5>
+                <small><code>annotate(num=Count('etiquetas')).filter(num__gte=2)</code></small>
+            </div>
+            <div class="card-body">
+                {% if productos_multi_etiquetas %}
+                    <div class="list-group">
+                        {% for producto in productos_multi_etiquetas %}
+                        <div class="list-group-item">
+                            <strong>{{ producto.nombre }}</strong><br>
+                            <small>
+                                {% for etiqueta in producto.etiquetas.all %}
+                                    <span class="badge" style="background-color: {{ etiqueta.color }};">
+                                        {{ etiqueta.nombre }}
+                                    </span>
+                                {% endfor %}
+                            </small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No hay productos con múltiples etiquetas</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SECCIÓN 4: AGREGACIONES -->
+<div class="row mb-4" id="agregaciones">
+    <div class="col-12">
+        <h2 class="mb-3">
+            <i class="fas fa-calculator"></i> 4. Agregaciones (aggregate)
+        </h2>
+        <p class="text-muted">Las agregaciones calculan valores sobre todo el conjunto de datos (como SUM, AVG, MAX, MIN en SQL).</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-5" id="estadisticas">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <h5 class="mb-0">Estadísticas Generales del Sistema</h5>
+                <small><code>Producto.objects.aggregate(Avg, Max, Min, Sum, Count)</code></small>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="p-3">
+                            <i class="fas fa-boxes fa-3x text-primary mb-3"></i>
+                            <h3 class="mb-1">{{ estadisticas.total_productos }}</h3>
+                            <p class="text-muted mb-0">Total Productos</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3">
+                            <i class="fas fa-dollar-sign fa-3x text-success mb-3"></i>
+                            <h3 class="mb-1">
+                                {% if estadisticas.precio_promedio %}
+                                    $ {{ estadisticas.precio_promedio|floatformat:0 }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </h3>
+                            <p class="text-muted mb-0">Precio Promedio</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3">
+                            <i class="fas fa-arrow-down fa-3x text-info mb-3"></i>
+                            <h3 class="mb-1">
+                                {% if estadisticas.precio_minimo %}
+                                    $ {{ estadisticas.precio_minimo|floatformat:0 }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </h3>
+                            <p class="text-muted mb-0">Precio Mínimo</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-3">
+                            <i class="fas fa-arrow-up fa-3x text-danger mb-3"></i>
+                            <h3 class="mb-1">
+                                {% if estadisticas.precio_maximo %}
+                                    $ {{ estadisticas.precio_maximo|floatformat:0 }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </h3>
+                            <p class="text-muted mb-0">Precio Máximo</p>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <h4>
+                        <i class="fas fa-warehouse"></i> 
+                        Stock Total: 
+                        <span class="badge bg-primary">
+                            {{ estadisticas.stock_total|default:"0" }} unidades
+                        </span>
+                    </h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Estadísticas por Categoría -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0">Estadísticas Detalladas por Categoría</h5>
+            </div>
+            <div class="card-body">
+                {% if categorias_con_stats %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Categoría</th>
+                                    <th>Productos</th>
+                                    <th>Precio Promedio</th>
+                                    <th>Precio Mínimo</th>
+                                    <th>Precio Máximo</th>
+                                    <th>Stock Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cat in categorias_con_stats %}
+                                <tr>
+                                    <td><strong>{{ cat.nombre }}</strong></td>
+                                    <td><span class="badge bg-primary">{{ cat.total_productos }}</span></td>
+                                    <td>$ {{ cat.precio_promedio|floatformat:0 }}</td>
+                                    <td>$ {{ cat.precio_minimo|floatformat:0 }}</td>
+                                    <td>$ {{ cat.precio_maximo|floatformat:0 }}</td>
+                                    <td>{{ cat.stock_total }} unidades</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No hay estadísticas disponibles</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SECCIÓN 5: OPTIMIZADAS -->
+<div class="row mb-4" id="optimizadas">
+    <div class="col-12">
+        <h2 class="mb-3">
+            <i class="fas fa-bolt"></i> 5. Consultas Optimizadas
+        </h2>
+        <p class="text-muted">
+            Uso de <code>select_related()</code> y <code>prefetch_related()</code> para reducir el número de queries a la base de datos.
+        </p>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Productos con Relaciones Precargadas</h5>
+                <small>
+                    <code>select_related('categoria', 'detalles').prefetch_related('etiquetas')</code>
+                </small>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <strong>Optimización:</strong> Estas consultas cargan todas las relaciones en una sola operación,
+                    evitando el problema "N+1 queries" que puede ser muy lento.
+                </div>
+                
+                {% if productos_optimizados %}
+                    <div class="row g-3">
+                        {% for producto in productos_optimizados %}
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6 class="card-title">{{ producto.nombre }}</h6>
+                                    <p class="mb-2">
+                                        <small><strong>Categoría:</strong> {{ producto.categoria.nombre }}</small>
+                                    </p>
+                                    {% if producto.etiquetas.all %}
+                                    <p class="mb-2">
+                                        <small><strong>Etiquetas:</strong></small><br>
+                                        {% for etiqueta in producto.etiquetas.all %}
+                                            <span class="badge" style="background-color: {{ etiqueta.color }};">
+                                                {{ etiqueta.nombre }}
+                                            </span>
+                                        {% endfor %}
+                                    </p>
+                                    {% endif %}
+                                    <p class="h6 text-success mb-0">{{ producto.precio_formateado }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No hay productos optimizados</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Documentación adicional -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-success">
+            <h4 class="alert-heading">
+                <i class="fas fa-book"></i> Recursos Adicionales
+            </h4>
+            <hr>
+            <p class="mb-2">Para más información sobre el ORM de Django:</p>
+            <ul class="mb-0">
+                <li><a href="https://docs.djangoproject.com/en/stable/topics/db/queries/" target="_blank">Documentación Oficial de Django - Making Queries</a></li>
+                <li><a href="https://docs.djangoproject.com/en/stable/ref/models/querysets/" target="_blank">QuerySet API Reference</a></li>
+                <li>Revisa el archivo <code>productos/queries.py</code> para ver el código fuente de estas consultas</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Botón volver -->
+<div class="row">
+    <div class="col-12 text-center">
+        <a href="{% url 'productos:index' %}" class="btn btn-primary btn-lg">
+            <i class="fas fa-home"></i> Volver al Inicio
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'productos:index' %}">Inicio</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'productos:lista_productos' %}">Productos</a></li>
+        <li class="breadcrumb-item active">{{ titulo }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="mb-0">
+                    {% if producto %}
+                        <i class="fas fa-edit"></i> {{ titulo }}
+                    {% else %}
+                        <i class="fas fa-plus"></i> {{ titulo }}
+                    {% endif %}
+                </h2>
+            </div>
+            <div class="card-body">
+                <!-- Formulario -->
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <!-- Usar crispy forms para formularios bonitos -->
+                    {{ form|crispy }}
+                    
+                    <!-- Botones -->
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'productos:lista_productos' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save"></i> {{ boton }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Ayuda -->
+        <div class="alert alert-info mt-4">
+            <h5><i class="fas fa-info-circle"></i> Ayuda</h5>
+            <ul class="mb-0">
+                <li>Los campos marcados con <strong>*</strong> son obligatorios</li>
+                <li>Puedes agregar múltiples etiquetas seleccionándolas con Ctrl+Click</li>
+                <li>Los detalles técnicos son opcionales pero recomendados</li>
+                <li>La imagen debe ser en formato JPG, PNG o GIF</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // JavaScript para vista previa de imagen
+    document.addEventListener('DOMContentLoaded', function() {
+        const imagenInput = document.querySelector('input[type="file"]');
+        if (imagenInput) {
+            imagenInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        // Crear o actualizar preview
+                        let preview = document.getElementById('imagen-preview');
+                        if (!preview) {
+                            preview = document.createElement('img');
+                            preview.id = 'imagen-preview';
+                            preview.className = 'img-thumbnail mt-2';
+                            preview.style.maxWidth = '300px';
+                            imagenInput.parentElement.appendChild(preview);
+                        }
+                        preview.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

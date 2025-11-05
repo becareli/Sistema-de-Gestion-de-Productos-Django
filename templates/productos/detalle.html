@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ producto.nombre }} - Detalle{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'productos:index' %}">Inicio</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'productos:lista_productos' %}">Productos</a></li>
+        <li class="breadcrumb-item active">{{ producto.nombre }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Columna izquierda: Imagen -->
+    <div class="col-md-5">
+        <div class="card">
+            {% if producto.imagen %}
+                <img src="{{ producto.imagen.url }}" class="card-img-top product-img-detail" alt="{{ producto.nombre }}">
+            {% else %}
+                <div class="bg-secondary d-flex align-items-center justify-content-center" style="height: 400px;">
+                    <i class="fas fa-image fa-5x text-white"></i>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Botones de acción -->
+        <div class="d-grid gap-2 mt-3">
+            <a href="{% url 'productos:editar_producto' producto.id %}" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Editar Producto
+            </a>
+            <a href="{% url 'productos:eliminar_producto' producto.id %}" class="btn btn-danger">
+                <i class="fas fa-trash"></i> Eliminar Producto
+            </a>
+            <a href="{% url 'productos:lista_productos' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver a la Lista
+            </a>
+        </div>
+    </div>
+    
+    <!-- Columna derecha: Información -->
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="mb-0">{{ producto.nombre }}</h2>
+            </div>
+            <div class="card-body">
+                <!-- Precio -->
+                <div class="mb-4">
+                    <h3 class="precio-destacado">{{ producto.precio_formateado }}</h3>
+                </div>
+                
+                <!-- Descripción -->
+                <div class="mb-4">
+                    <h5><i class="fas fa-info-circle"></i> Descripción</h5>
+                    <p class="text-muted">{{ producto.descripcion }}</p>
+                </div>
+                
+                <!-- Categoría -->
+                <div class="mb-3">
+                    <h6><i class="fas fa-list"></i> Categoría</h6>
+                    <a href="{% url 'productos:productos_por_categoria' producto.categoria.id %}" class="badge bg-primary fs-6">
+                        {{ producto.categoria.nombre }}
+                    </a>
+                </div>
+                
+                <!-- Etiquetas -->
+                {% if producto.etiquetas.all %}
+                <div class="mb-3">
+                    <h6><i class="fas fa-tags"></i> Etiquetas</h6>
+                    {% for etiqueta in producto.etiquetas.all %}
+                        <a href="{% url 'productos:productos_por_etiqueta' etiqueta.id %}" 
+                            class="badge fs-6" 
+                            style="background-color: {{ etiqueta.color }}; text-decoration: none;">
+                            {{ etiqueta.nombre }}
+                        </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <!-- Stock -->
+                <div class="mb-3">
+                    <h6><i class="fas fa-boxes"></i> Disponibilidad</h6>
+                    {% if producto.stock > 0 %}
+                        <span class="badge bg-success fs-6">
+                            <i class="fas fa-check"></i> En Stock: {{ producto.stock }} unidades
+                        </span>
+                    {% else %}
+                        <span class="badge bg-danger fs-6">
+                            <i class="fas fa-times"></i> Sin Stock
+                        </span>
+                    {% endif %}
+                </div>
+                
+                <!-- Estado -->
+                <div class="mb-4">
+                    <h6><i class="fas fa-toggle-on"></i> Estado</h6>
+                    {% if producto.activo %}
+                        <span class="badge bg-success fs-6">
+                            <i class="fas fa-check"></i> Activo
+                        </span>
+                    {% else %}
+                        <span class="badge bg-secondary fs-6">
+                            <i class="fas fa-times"></i> Inactivo
+                        </span>
+                    {% endif %}
+                </div>
+                
+                <!-- Detalles Técnicos -->
+                {% if producto.detalles %}
+                <div class="mb-4">
+                    <h5><i class="fas fa-ruler-combined"></i> Especificaciones Técnicas</h5>
+                    <table class="table table-sm">
+                        <tbody>
+                            {% if producto.detalles.largo %}
+                            <tr>
+                                <th width="40%">Largo:</th>
+                                <td>{{ producto.detalles.largo }} cm</td>
+                            </tr>
+                            {% endif %}
+                            {% if producto.detalles.ancho %}
+                            <tr>
+                                <th>Ancho:</th>
+                                <td>{{ producto.detalles.ancho }} cm</td>
+                            </tr>
+                            {% endif %}
+                            {% if producto.detalles.alto %}
+                            <tr>
+                                <th>Alto:</th>
+                                <td>{{ producto.detalles.alto }} cm</td>
+                            </tr>
+                            {% endif %}
+                            {% if producto.detalles.peso %}
+                            <tr>
+                                <th>Peso:</th>
+                                <td>{{ producto.detalles.peso }} kg</td>
+                            </tr>
+                            {% endif %}
+                            {% if producto.detalles.material %}
+                            <tr>
+                                <th>Material:</th>
+                                <td>{{ producto.detalles.material }}</td>
+                            </tr>
+                            {% endif %}
+                            {% if producto.detalles.origen %}
+                            <tr>
+                                <th>País de Origen:</th>
+                                <td>{{ producto.detalles.origen }}</td>
+                            </tr>
+                            {% endif %}
+                            {% if producto.detalles.volumen %}
+                            <tr>
+                                <th>Volumen:</th>
+                                <td>{{ producto.detalles.volumen }} cm³</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+                
+                <!-- Auditoría -->
+                <div class="alert alert-light">
+                    <small>
+                        <i class="fas fa-clock"></i> <strong>Creado:</strong> {{ producto.fecha_creacion|date:"d/m/Y H:i" }}<br>
+                        <i class="fas fa-sync"></i> <strong>Última actualización:</strong> {{ producto.fecha_modificacion|date:"d/m/Y H:i" }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Productos Relacionados -->
+{% if productos_relacionados %}
+<div class="row mt-5">
+    <div class="col-12">
+        <h3 class="mb-4">
+            <i class="fas fa-box"></i> Productos Relacionados
+        </h3>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for relacionado in productos_relacionados %}
+    <div class="col-md-3">
+        <div class="card h-100">
+            {% if relacionado.imagen %}
+                <img src="{{ relacionado.imagen.url }}" class="card-img-top product-img" alt="{{ relacionado.nombre }}">
+            {% else %}
+                <div class="card-img-top product-img bg-secondary d-flex align-items-center justify-content-center">
+                    <i class="fas fa-image fa-2x text-white"></i>
+                </div>
+            {% endif %}
+            <div class="card-body">
+                <h6 class="card-title">{{ relacionado.nombre }}</h6>
+                <p class="precio-destacado mb-2" style="font-size: 1.5rem;">{{ relacionado.precio_formateado }}</p>
+                <a href="{% url 'productos:detalle_producto' relacionado.id %}" class="btn btn-primary btn-sm w-100">
+                    <i class="fas fa-eye"></i> Ver Detalles
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Categorías{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'productos:index' %}">Inicio</a></li>
+        <li class="breadcrumb-item active">Categorías</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<!-- Encabezado -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1>
+            <i class="fas fa-list"></i> 
+            Categorías
+            <span class="badge bg-success">{{ categorias.count }}</span>
+        </h1>
+        <p class="text-muted">Organiza tus productos por categorías</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'productos:crear_categoria' %}" class="btn btn-success btn-lg">
+            <i class="fas fa-plus"></i> Nueva Categoría
+        </a>
+    </div>
+</div>
+
+<!-- Lista de categorías -->
+{% if categorias %}
+<div class="row g-4">
+    {% for categoria in categorias %}
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-folder"></i> 
+                    {{ categoria.nombre }}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if categoria.descripcion %}
+                    <p class="card-text text-muted">{{ categoria.descripcion|truncatewords:20 }}</p>
+                {% else %}
+                    <p class="card-text text-muted fst-italic">Sin descripción</p>
+                {% endif %}
+                
+                <!-- Estadísticas -->
+                <div class="mb-3">
+                    <span class="badge bg-primary">
+                        <i class="fas fa-box"></i> 
+                        {{ categoria.total_productos }} producto{{ categoria.total_productos|pluralize }}
+                    </span>
+                </div>
+                
+                <!-- Botones de acción -->
+                <div class="d-grid gap-2">
+                    <a href="{% url 'productos:productos_por_categoria' categoria.id %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-eye"></i> Ver Productos ({{ categoria.total_productos }})
+                    </a>
+                    <div class="btn-group">
+                        <a href="{% url 'productos:editar_categoria' categoria.id %}" class="btn btn-warning btn-sm">
+                            <i class="fas fa-edit"></i> Editar
+                        </a>
+                        <a href="{% url 'productos:eliminar_categoria' categoria.id %}" class="btn btn-danger btn-sm">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer text-muted small">
+                <i class="fas fa-clock"></i> Creada: {{ categoria.fecha_creacion|date:"d/m/Y" }}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info text-center py-5">
+    <i class="fas fa-info-circle fa-3x mb-3"></i>
+    <h4>No hay categorías registradas</h4>
+    <p>Las categorías te ayudan a organizar mejor tus productos</p>
+    <a href="{% url 'productos:crear_categoria' %}" class="btn btn-success btn-lg">
+        <i class="fas fa-plus"></i> Crear Primera Categoría
+    </a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ titulo }}{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'productos:index' %}">Inicio</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'productos:lista_etiquetas' %}">Etiquetas</a></li>
+        <li class="breadcrumb-item active">{{ titulo }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="mb-0">
+                    {% if etiqueta %}
+                        <i class="fas fa-edit"></i> {{ titulo }}
+                    {% else %}
+                        <i class="fas fa-plus"></i> {{ titulo }}
+                    {% endif %}
+                </h2>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {{ form|crispy }}
+                    
+                    <!-- Vista previa del color -->
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Vista Previa:</strong></label>
+                        <div id="preview-etiqueta" class="badge fs-5" style="background-color: {{ etiqueta.color|default:'#007bff' }};">
+                            {{ etiqueta.nombre|default:'Nombre de Etiqueta' }}
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'productos:lista_etiquetas' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-info btn-lg text-white">
+                            <i class="fas fa-save"></i> {{ boton }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Ayuda -->
+        <div class="alert alert-info mt-4">
+            <h5><i class="fas fa-info-circle"></i> Ayuda</h5>
+            <ul class="mb-3">
+                <li>El <strong>nombre</strong> de la etiqueta es obligatorio y debe ser único</li>
+                <li>Elige un <strong>color</strong> que represente la etiqueta</li>
+                <li>Ejemplos de etiquetas:</li>
+            </ul>
+            <div class="d-flex flex-wrap gap-2">
+                <span class="badge bg-success">Nuevo</span>
+                <span class="badge bg-danger">Oferta</span>
+                <span class="badge bg-warning text-dark">Destacado</span>
+                <span class="badge" style="background-color: #6f42c1;">Premium</span>
+                <span class="badge" style="background-color: #20c997;">Ecológico</span>
+                <span class="badge bg-info">Recomendado</span>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Vista previa en tiempo real
+    document.addEventListener('DOMContentLoaded', function() {
+        const nombreInput = document.querySelector('input[name="nombre"]');
+        const colorInput = document.querySelector('input[name="color"]');
+        const preview = document.getElementById('preview-etiqueta');
+        
+        if (nombreInput) {
+            nombreInput.addEventListener('input', function() {
+                preview.textContent = this.value || 'Nombre de Etiqueta';
+            });
+        }
+        
+        if (colorInput) {
+            colorInput.addEventListener('input', function() {
+                preview.style.backgroundColor = this.value;
+            });
+        }
+    });
+</script>
+{% endblock %}

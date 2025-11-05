@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+
+{% block title %}Inicio - Gestión de Productos{% endblock %}
+
+{% block content %}
+<!-- Hero Section (Sección principal) -->
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="card text-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+            <div class="card-body py-5">
+                <h1 class="display-4 mb-3">
+                    <i class="fas fa-warehouse"></i>
+                    Sistema de Gestión de Productos
+                </h1>
+                <p class="lead mb-4">
+                    Administra tu inventario de forma eficiente y profesional
+                </p>
+                <a href="{% url 'productos:lista_productos' %}" class="btn btn-light btn-lg me-2">
+                    <i class="fas fa-box"></i> Ver Productos
+                </a>
+                <a href="{% url 'productos:crear_producto' %}" class="btn btn-success btn-lg">
+                    <i class="fas fa-plus"></i> Nuevo Producto
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Estadísticas -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="fas fa-chart-line"></i> Estadísticas del Sistema
+        </h2>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <!-- Total de Productos -->
+    <div class="col-md-3">
+        <div class="card text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <div class="card-body text-center">
+                <i class="fas fa-box fa-3x mb-3"></i>
+                <h3 class="display-4 mb-0">{{ total_productos }}</h3>
+                <p class="mb-0">Productos Activos</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Total de Categorías -->
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body text-center">
+                <i class="fas fa-list fa-3x mb-3"></i>
+                <h3 class="display-4 mb-0">{{ total_categorias }}</h3>
+                <p class="mb-0">Categorías</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Total de Etiquetas -->
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body text-center">
+                <i class="fas fa-tags fa-3x mb-3"></i>
+                <h3 class="display-4 mb-0">{{ total_etiquetas }}</h3>
+                <p class="mb-0">Etiquetas</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Productos sin Stock -->
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body text-center">
+                <i class="fas fa-exclamation-triangle fa-3x mb-3"></i>
+                <h3 class="display-4 mb-0">{{ productos_sin_stock }}</h3>
+                <p class="mb-0">Sin Stock</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Accesos Rápidos -->
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="fas fa-rocket"></i> Accesos Rápidos
+        </h2>
+    </div>
+</div>
+
+<div class="row g-4 mb-5">
+    <!-- Productos -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fas fa-box"></i> Productos
+            </div>
+            <div class="card-body">
+                <p class="card-text">Gestiona tu catálogo de productos completo</p>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'productos:lista_productos' %}" class="btn btn-primary">
+                        <i class="fas fa-list"></i> Ver Todos
+                    </a>
+                    <a href="{% url 'productos:crear_producto' %}" class="btn btn-success">
+                        <i class="fas fa-plus"></i> Crear Nuevo
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Categorías -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fas fa-list"></i> Categorías
+            </div>
+            <div class="card-body">
+                <p class="card-text">Organiza tus productos en categorías</p>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'productos:lista_categorias' %}" class="btn btn-primary">
+                        <i class="fas fa-list"></i> Ver Todas
+                    </a>
+                    <a href="{% url 'productos:crear_categoria' %}" class="btn btn-success">
+                        <i class="fas fa-plus"></i> Crear Nueva
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Etiquetas -->
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fas fa-tags"></i> Etiquetas
+            </div>
+            <div class="card-body">
+                <p class="card-text">Etiqueta y clasifica tus productos</p>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'productos:lista_etiquetas' %}" class="btn btn-primary">
+                        <i class="fas fa-list"></i> Ver Todas
+                    </a>
+                    <a href="{% url 'productos:crear_etiqueta' %}" class="btn btn-success">
+                        <i class="fas fa-plus"></i> Crear Nueva
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Productos Recientes -->
+{% if productos_recientes %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="fas fa-clock"></i> Productos Agregados Recientemente
+        </h2>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for producto in productos_recientes %}
+    <div class="col-md-4">
+        <div class="card h-100">
+            {% if producto.imagen %}
+                <img src="{{ producto.imagen.url }}" class="card-img-top product-img" alt="{{ producto.nombre }}">
+            {% else %}
+                <div class="card-img-top product-img bg-secondary d-flex align-items-center justify-content-center">
+                    <i class="fas fa-image fa-3x text-white"></i>
+                </div>
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ producto.nombre }}</h5>
+                <p class="card-text text-muted">{{ producto.descripcion|truncatewords:15 }}</p>
+                <p class="precio-destacado mb-2">{{ producto.precio_formateado }}</p>
+                <p class="mb-2">
+                    <span class="badge bg-primary">{{ producto.categoria.nombre }}</span>
+                    {% if producto.stock > 0 %}
+                        <span class="badge bg-success">Stock: {{ producto.stock }}</span>
+                    {% else %}
+                        <span class="badge bg-danger">Sin Stock</span>
+                    {% endif %}
+                </p>
+                <a href="{% url 'productos:detalle_producto' producto.id %}" class="btn btn-primary btn-sm w-100">
+                    <i class="fas fa-eye"></i> Ver Detalles
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="row">
+    <div class="col-12">
+        <div class="alert alert-info text-center">
+            <i class="fas fa-info-circle fa-2x mb-3"></i>
+            <h4>No hay productos registrados aún</h4>
+            <p>Comienza creando tu primer producto</p>
+            <a href="{% url 'productos:crear_producto' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Crear Primer Producto
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

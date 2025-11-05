@@ -1,0 +1,230 @@
+# =============================================================================
+# GITIGNORE PARA PROYECTO DJANGO
+# Excluye archivos que NO deben subirse al repositorio
+# =============================================================================
+
+# ===============================================
+# PYTHON
+# ===============================================
+# Archivos compilados de Python
+*.py[cod]
+*$py.class
+*.so
+__pycache__/
+*.pyc
+
+# Distribución / empaquetado
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Unit test / coverage
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# Pipenv
+Pipfile.lock
+
+# Poetry
+poetry.lock
+
+# ===============================================
+# DJANGO
+# ===============================================
+# Base de datos local (SQLite)
+*.sqlite3
+*.db
+
+# Archivos de migración locales (OPCIONAL - normalmente se suben)
+# productos/migrations/*.py
+# !productos/migrations/__init__.py
+
+# Archivos de log
+*.log
+
+# Archivos estáticos recolectados
+/staticfiles/
+/static_collected/
+
+# Archivos multimedia subidos por usuarios
+/media/
+media/
+
+# Configuración local
+local_settings.py
+.env
+.env.local
+.env.*.local
+
+# Cache de Django
+django_cache/
+
+# ===============================================
+# ENTORNOS VIRTUALES
+# ===============================================
+# IMPORTANTE: El entorno virtual NUNCA se sube
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.venv/
+
+# ===============================================
+# IDEs y EDITORES
+# ===============================================
+# Visual Studio Code
+.vscode/
+.history/
+
+# PyCharm
+.idea/
+*.iml
+*.iws
+.idea_modules/
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+
+# ===============================================
+# SISTEMA OPERATIVO
+# ===============================================
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+
+# ===============================================
+# ARCHIVOS SENSIBLES
+# ===============================================
+# CRÍTICO: Archivos con información sensible
+secrets.json
+credentials.json
+*.pem
+*.key
+*.cert
+
+# Variables de entorno
+.env
+.env.local
+.env.production
+.env.development
+
+# Backups de base de datos (opcional)
+*.sql
+*.dump
+backup_*.json
+
+# ===============================================
+# NODE.JS (si usas npm/webpack)
+# ===============================================
+node_modules/
+npm-debug.log
+yarn-error.log
+package-lock.json
+yarn.lock
+
+# ===============================================
+# OTROS
+# ===============================================
+# Documentación generada
+docs/_build/
+site/
+
+# Temporales
+*.tmp
+*.temp
+*.bak
+*.swp
+
+# Archivos comprimidos
+*.zip
+*.tar.gz
+*.rar
+
+# Logs de servidor
+access.log
+error.log
+
+# ===============================================
+# ESPECÍFICO DEL PROYECTO
+# ===============================================
+# Archivos de respaldo que generaste
+productos_backup.json
+backup_completo.json
+backup_limpio.json
+*.json.bak
+
+# Archivos de desarrollo local
+test_data.json
+local_config.py
+
+# ===============================================
+# MANTENER CARPETAS VACÍAS
+# ===============================================
+# Si quieres mantener carpetas vacías en Git,
+# crea un archivo .gitkeep dentro de ellas
+# !static/.gitkeep
+# !media/.gitkeep

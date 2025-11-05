@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block title %}Eliminar Etiqueta - {{ etiqueta.nombre }}{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'productos:index' %}">Inicio</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'productos:lista_etiquetas' %}">Etiquetas</a></li>
+        <li class="breadcrumb-item active">Eliminar</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h2 class="mb-0">
+                    <i class="fas fa-exclamation-triangle"></i> 
+                    Confirmar Eliminación de Etiqueta
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <h4 class="alert-heading">
+                        <i class="fas fa-exclamation-triangle"></i> 
+                        ¡Atención!
+                    </h4>
+                    <p class="mb-0">
+                        Estás a punto de eliminar la etiqueta <strong>"{{ etiqueta.nombre }}"</strong>.
+                        Esta acción <strong>no se puede deshacer</strong>.
+                    </p>
+                </div>
+                
+                <!-- Información de la etiqueta -->
+                <div class="card bg-light mb-4">
+                    <div class="card-body text-center">
+                        <h3>
+                            <span class="badge fs-3" style="background-color: {{ etiqueta.color }};">
+                                <i class="fas fa-tag"></i> {{ etiqueta.nombre }}
+                            </span>
+                        </h3>
+                        <p class="mt-3 mb-0">
+                            <strong>Color:</strong> <code>{{ etiqueta.color }}</code><br>
+                            <strong>Productos con esta etiqueta:</strong> 
+                            <span class="badge bg-primary">{{ etiqueta.productos.count }}</span>
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Información adicional -->
+                {% if etiqueta.productos.count > 0 %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    Los <strong>{{ etiqueta.productos.count }} producto(s)</strong> que tienen esta etiqueta 
+                    no serán eliminados, solo perderán esta etiqueta.
+                </div>
+                {% endif %}
+                
+                <!-- Formulario de confirmación -->
+                <h5 class="text-center mb-4">
+                    ¿Estás seguro de que deseas eliminar esta etiqueta?
+                </h5>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{% url 'productos:lista_etiquetas' %}" class="btn btn-secondary btn-lg">
+                            <i class="fas fa-times"></i> No, Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="fas fa-trash"></i> Sí, Eliminar Etiqueta
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

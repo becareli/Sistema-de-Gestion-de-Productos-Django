@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Etiquetas{% endblock %}
+
+{% block breadcrumbs %}
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'productos:index' %}">Inicio</a></li>
+        <li class="breadcrumb-item active">Etiquetas</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<!-- Encabezado -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1>
+            <i class="fas fa-tags"></i> 
+            Etiquetas
+            <span class="badge bg-info">{{ etiquetas.count }}</span>
+        </h1>
+        <p class="text-muted">Etiqueta y clasifica tus productos</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'productos:crear_etiqueta' %}" class="btn btn-info btn-lg text-white">
+            <i class="fas fa-plus"></i> Nueva Etiqueta
+        </a>
+    </div>
+</div>
+
+<!-- Lista de etiquetas -->
+{% if etiquetas %}
+<div class="row g-4">
+    {% for etiqueta in etiquetas %}
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-header text-white" style="background-color: {{ etiqueta.color }};">
+                <h5 class="mb-0">
+                    <i class="fas fa-tag"></i> 
+                    {{ etiqueta.nombre }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <!-- Color -->
+                <div class="mb-3">
+                    <strong>Color:</strong>
+                    <div class="d-flex align-items-center mt-2">
+                        <div style="width: 50px; height: 50px; background-color: {{ etiqueta.color }}; border: 2px solid #ddd; border-radius: 5px;"></div>
+                        <code class="ms-3">{{ etiqueta.color }}</code>
+                    </div>
+                </div>
+                
+                <!-- Estadísticas -->
+                <div class="mb-3">
+                    <span class="badge bg-primary">
+                        <i class="fas fa-box"></i> 
+                        {{ etiqueta.total_productos }} producto{{ etiqueta.total_productos|pluralize }}
+                    </span>
+                </div>
+                
+                <!-- Botones de acción -->
+                <div class="d-grid gap-2">
+                    <a href="{% url 'productos:productos_por_etiqueta' etiqueta.id %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-eye"></i> Ver Productos ({{ etiqueta.total_productos }})
+                    </a>
+                    <div class="btn-group">
+                        <a href="{% url 'productos:editar_etiqueta' etiqueta.id %}" class="btn btn-warning btn-sm">
+                            <i class="fas fa-edit"></i> Editar
+                        </a>
+                        <a href="{% url 'productos:eliminar_etiqueta' etiqueta.id %}" class="btn btn-danger btn-sm">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="alert alert-info text-center py-5">
+    <i class="fas fa-info-circle fa-3x mb-3"></i>
+    <h4>No hay etiquetas registradas</h4>
+    <p>Las etiquetas te ayudan a destacar características especiales de tus productos</p>
+    <p class="mb-4">
+        <small class="text-muted">
+            Ejemplos: "Nuevo", "Oferta", "Destacado", "Ecológico", "Premium", etc.
+        </small>
+    </p>
+    <a href="{% url 'productos:crear_etiqueta' %}" class="btn btn-info btn-lg text-white">
+        <i class="fas fa-plus"></i> Crear Primera Etiqueta
+    </a>
+</div>
+{% endif %}
+{% endblock %}
